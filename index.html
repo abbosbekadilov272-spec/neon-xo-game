@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Neon X-O Game | Free Online Tic Tac Toe</title>
+
+<meta name="description" content="Neon X-O – bepul va chiroyli dizayndagi X O o‘yini. Telefon va kompyuterda ishlaydi. Online Tic Tac Toe game.">
+
+<meta name="keywords" content="x o oyini, tic tac toe, neon xo game, bepul oyin, online game">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI}
+body{
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:radial-gradient(circle at top,#0ff,#000);
+ color:#fff;
+}
+.app{
+ width:360px;
+ background:rgba(0,0,0,.65);
+ backdrop-filter:blur(20px);
+ border-radius:25px;
+ padding:18px;
+ box-shadow:0 0 40px #0ff;
+ text-align:center;
+}
+h1{letter-spacing:3px;margin-bottom:10px}
+.board{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin:20px 0;
+}
+.cell{
+ aspect-ratio:1;
+ background:rgba(255,255,255,.1);
+ border-radius:18px;
+ font-size:48px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ cursor:pointer;
+ transition:.3s;
+}
+.cell:hover{background:rgba(0,255,255,.2)}
+.cell.X{color:#0ff;text-shadow:0 0 15px #0ff}
+.cell.O{color:#ff3c7d;text-shadow:0 0 15px #f39}
+.info{margin:10px 0;font-size:18px}
+button{
+ width:100%;
+ padding:12px;
+ margin-top:10px;
+ border:none;
+ border-radius:16px;
+ background:linear-gradient(135deg,#0ff,#ff3c7d);
+ font-weight:700;
+ cursor:pointer;
+}
+button:hover{box-shadow:0 0 20px #0ff}
+.win{
+ animation:glow 1s infinite alternate;
+}
+@keyframes glow{
+ from{box-shadow:0 0 10px #fff}
+ to{box-shadow:0 0 30px #0ff}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>❌⭕ NEON X-O</h1>
+<div class="info" id="info">Siz: X</div>
+<div class="board" id="board"></div>
+<button onclick="resetGame()">🔄 Qayta boshlash</button>
+<p style="font-size:12px;margin-top:10px;color:#0ff;">Bepul online X-O o‘yini. Mobile va PC uchun mos.</p>
+</div>
+
+<script>
+const board=document.getElementById("board");
+const info=document.getElementById("info");
+let cells=[],gameOver=false,mode="AI";
+
+function start(){
+ cells=Array(9).fill("");
+ gameOver=false;
+ info.textContent="Siz: X";
+ board.innerHTML="";
+ for(let i=0;i<9;i++){
+  const d=document.createElement("div");
+  d.className="cell";
+  d.onclick=()=>playerMove(i);
+  board.appendChild(d);
+ }
+}
+start();
+
+function playerMove(i){
+ if(cells[i]||gameOver) return;
+ move(i,"X");
+ if(checkWin("X")) return end("🎉 Siz yutdingiz!");
+ if(cells.every(c=>c)) return end("🤝 Durang");
+ if(mode==="AI") setTimeout(aiMove,400);
+}
+
+function aiMove(){
+ let empty=cells.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+ let i=empty[Math.random()*empty.length|0];
+ move(i,"O");
+ if(checkWin("O")) return end("🤖 AI yutdi");
+ if(cells.every(c=>c)) return end("🤝 Durang");
+}
+
+function move(i,p){
+ cells[i]=p;
+ const c=board.children[i];
+ c.textContent=p;
+ c.classList.add(p);
+}
+
+function checkWin(p){
+ const wins=[
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+ ];
+ for(let w of wins){
+  if(w.every(i=>cells[i]===p)){
+   w.forEach(i=>board.children[i].classList.add("win"));
+   return true;
+  }
+ }
+ return false;
+}
+
+function end(text){
+ gameOver=true;
+ info.textContent=text;
+}
+
+function resetGame(){start()}
+
+// Mobile swipe
+let sx,sy;
+document.addEventListener("touchstart",e=>{
+ sx=e.touches[0].clientX;
+ sy=e.touches[0].clientY;
+});
+document.addEventListener("touchend",e=>{
+ let dx=e.changedTouches[0].clientX-sx;
+ let dy=e.changedTouches[0].clientY-sy;
+ if(Math.abs(dx)>Math.abs(dy)){
+  if(dx>30)playerMoveSwipe("r"); else if(dx<-30)playerMoveSwipe("l");
+ }else{
+  if(dy>30)playerMoveSwipe("d"); else if(dy<-30)playerMoveSwipe("u");
+ }
+});
+function playerMoveSwipe(dir){ /* keyingi update uchun placeholder */ }
+</script>
+
+</body>
+</html>
